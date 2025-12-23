@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>ZK-STARK Voting</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: white;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 25px;
+      padding: 15px 20px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: white;
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 30px;
+      font-size: 28px;
+      font-weight: 600;
+    }
+
+    h3 {
+      color: #333;
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .section {
+      margin: 20px 0;
+      padding: 20px;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      background: #f8f9fa;
+    }
+
+    .candidate {
+      padding: 15px 20px;
+      margin: 12px 0;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      background: white;
+      font-size: 16px;
+    }
+
+    .candidate:hover {
+      border-color: #667eea;
+      background: #f0f4ff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+    }
+
+    .candidate.selected {
+      border-color: #667eea;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-weight: 600;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    button {
+      width: 100%;
+      padding: 14px 20px;
+      margin-top: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    button[onclick="logout()"] {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 14px;
+      background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+      margin-top: 0;
+      transform: none;
+      box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+    }
+
+    button[onclick="logout()"]:hover {
+      transform: none;
+      box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+    }
+
+    button[onclick="logout()"]:active {
+      transform: none;
+    }
+
+    button[onclick="loadResults()"] {
+      background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    }
+
+    .results {
+      margin-top: 30px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border: 2px solid #e0e0e0;
+    }
+
+    .result-item {
+      padding: 15px;
+      margin: 10px 0;
+      background: white;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 2px solid #e0e0e0;
+      transition: all 0.3s ease;
+    }
+
+    .result-item:hover {
+      border-color: #667eea;
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+    }
+
+    .info-box {
+      background: #e3f2fd;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin: 15px 0;
+      font-size: 14px;
+      color: #1976d2;
+      border: 1px solid #bbdefb;
+    }
+
+    .header-info {
+      margin-bottom: 15px;
+    }
+
+    #loggedInUser {
+      color: #667eea;
+      font-weight: 600;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .user-info span {
+      color: #667eea;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .user-info button[onclick="logout()"] {
+      margin-top: 0;
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .not-logged-in {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .not-logged-in p {
+      color: #666;
+      font-size: 16px;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .not-logged-in .auth-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .not-logged-in .auth-buttons a {
+      padding: 14px 30px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-block;
+    }
+
+    .not-logged-in .auth-buttons .btn-login {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .not-logged-in .auth-buttons .btn-login:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    }
+
+    .not-logged-in .auth-buttons .btn-register {
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
+    }
+
+    .not-logged-in .auth-buttons .btn-register:hover {
+      background: #f8f9ff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h2>ZK-STARK Voting</h2>
+
+    <!-- Section hiển thị khi chưa đăng nhập -->
+    <div class="not-logged-in" id="notLoggedIn" style="display: none;">
+      <p>Vui lòng đăng nhập để tiếp tục sử dụng hệ thống bầu cử.</p>
+      <div class="auth-buttons">
+        <a href="/login" class="btn-login">Đăng nhập</a>
+        <a href="/register" class="btn-register">Đăng ký</a>
+      </div>
+    </div>
+
+    <!-- User info và logout dưới tiêu đề -->
+    <div class="user-info" id="userInfo" style="display: none;">
+      <span id="loggedInUser"></span>
+      <button onclick="logout()">Logout</button>
+    </div>
+
+    <div id="votingSection" class="section">
+      <div class="header-info">
+        <h3 id="electionTitle" style="margin: 0;">Election: </h3>
+      </div>
+      <div class="info-box">
+        Chọn một candidate để vote. Vote của bạn sẽ được bảo vệ tính riêng tư bằng zk-STARK proof.
+      </div>
+      <div id="candidatesList"></div>
+      <button id="submitVoteBtn" onclick="submitVote()" disabled>Submit Vote</button>
+    </div>
+
+    <div id="resultsSection" class="results" style="display: none;">
+      <h3>Kết quả bầu cử</h3>
+      <div id="resultsDisplay"></div>
+      <button onclick="loadResults()">Refresh Results</button>
+    </div>
+  </div>
+
+  <script src="/static/stark.js"></script>
+  <script src="/static/vote.js"></script>
+</body>
+
+</html>

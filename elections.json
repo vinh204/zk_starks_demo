@@ -1,0 +1,12 @@
+{
+  "election_2024": {
+    "election_id": "election_2024",
+    "candidates": [
+      "Candidate A",
+      "Candidate B",
+      "Candidate C"
+    ],
+    "status": "active",
+    "created_at": "2025-12-21T16:42:28.488755"
+  }
+}

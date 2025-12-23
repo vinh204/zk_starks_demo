@@ -1,0 +1,275 @@
+{
+  "election_id": "election_2024",
+  "candidates": [
+    "Candidate A",
+    "Candidate B",
+    "Candidate C"
+  ],
+  "votes": {
+    "hahaha": {
+      "commitment": 71,
+      "proof": {
+        "trace": [
+          0,
+          0,
+          1
+        ],
+        "merkleRoot": 776,
+        "constraints": [
+          {
+            "name": "Sum Constraint",
+            "description": "Total votes must equal 1",
+            "check": true,
+            "value": 1,
+            "expected": 1
+          },
+          {
+            "name": "Binary Constraint",
+            "description": "Each value must be 0 or 1",
+            "check": true,
+            "values": [
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "name": "Single Vote Constraint",
+            "description": "Exactly one vote must be 1",
+            "check": true,
+            "count": 1,
+            "expected": 1
+          },
+          {
+            "name": "Candidate Vote Constraint",
+            "description": "Selected candidate must have vote = 1",
+            "check": true,
+            "candidateIndex": 2,
+            "vote": 1
+          },
+          {
+            "name": "Polynomial Constraint",
+            "description": "x\u00b2 - x = 0 (only true when x = 0 or 1)",
+            "check": true
+          }
+        ],
+        "statement": "I know a valid vote (exactly one candidate)",
+        "protocol": "zk-STARK"
+      },
+      "timestamp": "2025-12-21T17:56:48.980453"
+    },
+    "vinh3322": {
+      "commitment": 71,
+      "proof": {
+        "trace": [
+          1,
+          0,
+          0
+        ],
+        "merkleRoot": 951,
+        "constraints": [
+          {
+            "name": "Sum Constraint",
+            "description": "Total votes must equal 1",
+            "check": true,
+            "value": 1,
+            "expected": 1
+          },
+          {
+            "name": "Binary Constraint",
+            "description": "Each value must be 0 or 1",
+            "check": true,
+            "values": [
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Single Vote Constraint",
+            "description": "Exactly one vote must be 1",
+            "check": true,
+            "count": 1,
+            "expected": 1
+          },
+          {
+            "name": "Candidate Vote Constraint",
+            "description": "Selected candidate must have vote = 1",
+            "check": true,
+            "candidateIndex": 0,
+            "vote": 1
+          },
+          {
+            "name": "Polynomial Constraint",
+            "description": "x\u00b2 - x = 0 (only true when x = 0 or 1)",
+            "check": true
+          }
+        ],
+        "statement": "I know a valid vote (exactly one candidate)",
+        "protocol": "zk-STARK"
+      },
+      "timestamp": "2025-12-21T18:16:18.758745"
+    },
+    "1": {
+      "commitment": 8,
+      "proof": {
+        "trace": [
+          1,
+          0,
+          0
+        ],
+        "merkleRoot": 951,
+        "constraints": [
+          {
+            "name": "Sum Constraint",
+            "description": "Total votes must equal 1",
+            "check": true,
+            "value": 1,
+            "expected": 1
+          },
+          {
+            "name": "Binary Constraint",
+            "description": "Each value must be 0 or 1",
+            "check": true,
+            "values": [
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Single Vote Constraint",
+            "description": "Exactly one vote must be 1",
+            "check": true,
+            "count": 1,
+            "expected": 1
+          },
+          {
+            "name": "Candidate Vote Constraint",
+            "description": "Selected candidate must have vote = 1",
+            "check": true,
+            "candidateIndex": 0,
+            "vote": 1
+          },
+          {
+            "name": "Polynomial Constraint",
+            "description": "x\u00b2 - x = 0 (only true when x = 0 or 1)",
+            "check": true
+          }
+        ],
+        "statement": "I know a valid vote (exactly one candidate)",
+        "protocol": "zk-STARK"
+      },
+      "timestamp": "2025-12-21T19:56:07.696865"
+    },
+    "2": {
+      "commitment": 8,
+      "proof": {
+        "trace": [
+          1,
+          0,
+          0
+        ],
+        "merkleRoot": 951,
+        "constraints": [
+          {
+            "name": "Sum Constraint",
+            "description": "Total votes must equal 1",
+            "check": true,
+            "value": 1,
+            "expected": 1
+          },
+          {
+            "name": "Binary Constraint",
+            "description": "Each value must be 0 or 1",
+            "check": true,
+            "values": [
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "name": "Single Vote Constraint",
+            "description": "Exactly one vote must be 1",
+            "check": true,
+            "count": 1,
+            "expected": 1
+          },
+          {
+            "name": "Candidate Vote Constraint",
+            "description": "Selected candidate must have vote = 1",
+            "check": true,
+            "candidateIndex": 0,
+            "vote": 1
+          },
+          {
+            "name": "Polynomial Constraint",
+            "description": "x\u00b2 - x = 0 (only true when x = 0 or 1)",
+            "check": true
+          }
+        ],
+        "statement": "I know a valid vote (exactly one candidate)",
+        "protocol": "zk-STARK"
+      },
+      "timestamp": "2025-12-21T20:05:37.085794"
+    },
+    "binhs": {
+      "commitment": 43,
+      "proof": {
+        "trace": [
+          0,
+          1,
+          0
+        ],
+        "merkleRoot": 291,
+        "constraints": [
+          {
+            "name": "Sum Constraint",
+            "description": "Total votes must equal 1",
+            "check": true,
+            "value": 1,
+            "expected": 1
+          },
+          {
+            "name": "Binary Constraint",
+            "description": "Each value must be 0 or 1",
+            "check": true,
+            "values": [
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "name": "Single Vote Constraint",
+            "description": "Exactly one vote must be 1",
+            "check": true,
+            "count": 1,
+            "expected": 1
+          },
+          {
+            "name": "Candidate Vote Constraint",
+            "description": "Selected candidate must have vote = 1",
+            "check": true,
+            "candidateIndex": 1,
+            "vote": 1
+          },
+          {
+            "name": "Polynomial Constraint",
+            "description": "x\u00b2 - x = 0 (only true when x = 0 or 1)",
+            "check": true
+          }
+        ],
+        "statement": "I know a valid vote (exactly one candidate)",
+        "protocol": "zk-STARK"
+      },
+      "timestamp": "2025-12-23T12:39:55.999422"
+    }
+  },
+  "results": {
+    "Candidate A": 4,
+    "Candidate B": 3,
+    "Candidate C": 1
+  }
+}

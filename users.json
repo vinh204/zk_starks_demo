@@ -1,0 +1,93 @@
+{
+  "vinh12": {
+    "proof": {
+      "username": "vinh12",
+      "commitment": "H(secret)",
+      "zk_proof": "stark-proof-demo"
+    }
+  },
+  "vinh021": {
+    "proof": {
+      "commitment": 402,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "4001883288-402"
+    }
+  },
+  "vinh99": {
+    "proof": {
+      "commitment": 47,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "1156096165-47"
+    }
+  },
+  "vinh88": {
+    "proof": {
+      "commitment": 130,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "2881506501-130"
+    }
+  },
+  "gsha22": {
+    "proof": {
+      "commitment": 27,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "3833850731-27"
+    }
+  },
+  "hahaha": {
+    "proof": {
+      "commitment": 380,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "3709952158-380"
+    }
+  },
+  "vinh3322": {
+    "proof": {
+      "commitment": 12,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "4068487581-12"
+    }
+  },
+  "tien": {
+    "proof": {
+      "commitment": 971,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "963946066-971"
+    }
+  },
+  "sdfs": {
+    "proof": {
+      "commitment": 185,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "3641689607-185"
+    }
+  },
+  "tttt": {
+    "proof": {
+      "commitment": 195,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "3352658222-195"
+    }
+  },
+  "1": {
+    "proof": {
+      "commitment": 262,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "2872751678-262"
+    }
+  },
+  "2": {
+    "proof": {
+      "commitment": 951,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "1963277084-951"
+    }
+  },
+  "binhs": {
+    "proof": {
+      "commitment": 617,
+      "zk_proof": "mock-stark-proof",
+      "trace_hash": "657477057-617"
+    }
+  }
+}
