@@ -1,16 +1,34 @@
 /**
  * ZK-STARKs Hash Function
- * Tính chất: One-way function, không thể reverse
+ * Tính chất: One-way function (demo đơn giản)
  */
 function starkHash(x) {
   return (x * x + 7) % 997;
 }
 
-// Hàm cho authentication (giữ nguyên)
+/**
+ * Generate Proof cho Authentication
+ * Tính chất zk-STARKs:
+ * - Execution Trace: nhiều bước computation
+ * - Merkle Root: compact commitment
+ * - Không lộ secret trực tiếp
+ */
 function generateProof(secret) {
+  // Tạo execution trace nhiều bước
+  const step1 = starkHash(secret);           // Hash của secret
+  const step2 = starkHash(step1 + secret);   // Mix thêm
+  const step3 = starkHash(step2 ^ step1);    // XOR và hash
+  const step4 = starkHash(step3 + step2);    // Kết hợp
+
+  const trace = [step1, step2, step3, step4];
+
+  // Build Merkle Tree để tạo commitment
+  const merkleTree = buildMerkleTree(trace);
+
   return {
-    trace: [secret, starkHash(secret)],
-    commitment: "mock-stark-proof"
+    trace: trace,                    // Execution trace (KHÔNG chứa secret gốc)
+    merkleRoot: merkleTree.root,     // Merkle root
+    commitment: merkleTree.root      // Dùng Merkle root làm commitment
   };
 }
 
@@ -23,14 +41,14 @@ function generateProof(secret) {
  */
 function buildMerkleTree(leaves) {
   // Tạo leaf hashes từ trace values
-  const leafHashes = leaves.map((val, idx) => 
+  const leafHashes = leaves.map((val, idx) =>
     starkHash(val * 1000 + idx)
   );
-  
+
   // Build binary tree từ bottom-up
   let level = [...leafHashes];
   const tree = [level]; // Lưu từng level để verify sau
-  
+
   while (level.length > 1) {
     const nextLevel = [];
     for (let i = 0; i < level.length; i += 2) {
@@ -43,7 +61,7 @@ function buildMerkleTree(leaves) {
     tree.push(nextLevel);
     level = nextLevel;
   }
-  
+
   return {
     root: level[0],  // Merkle Root - đại diện cho toàn bộ trace
     tree: tree,      // Toàn bộ tree structure
@@ -58,7 +76,7 @@ function buildMerkleTree(leaves) {
  */
 function verifyVoteConstraints(trace, candidateIndex) {
   const constraints = [];
-  
+
   // Constraint 1: Sum Constraint - Tổng vote phải = 1
   const sum = trace.reduce((a, b) => a + b, 0);
   constraints.push({
@@ -68,7 +86,7 @@ function verifyVoteConstraints(trace, candidateIndex) {
     value: sum,
     expected: 1
   });
-  
+
   // Constraint 2: Binary Constraint - Mỗi giá trị phải là 0 hoặc 1
   const binaryCheck = trace.every(val => val === 0 || val === 1);
   constraints.push({
@@ -77,7 +95,7 @@ function verifyVoteConstraints(trace, candidateIndex) {
     check: binaryCheck,
     values: trace
   });
-  
+
   // Constraint 3: Single Vote Constraint - Chỉ có 1 vote = 1
   const onesCount = trace.filter(v => v === 1).length;
   constraints.push({
@@ -87,7 +105,7 @@ function verifyVoteConstraints(trace, candidateIndex) {
     count: onesCount,
     expected: 1
   });
-  
+
   // Constraint 4: Candidate Vote Constraint - Candidate được chọn phải có vote = 1
   constraints.push({
     name: "Candidate Vote Constraint",
@@ -96,7 +114,7 @@ function verifyVoteConstraints(trace, candidateIndex) {
     candidateIndex: candidateIndex,
     vote: trace[candidateIndex]
   });
-  
+
   // Constraint 5: Polynomial Constraint - x² - x = 0 (chỉ đúng khi x = 0 hoặc 1)
   // Đây là dạng constraint trong zk-STARKs thật
   const polynomialCheck = trace.every(val => {
@@ -108,7 +126,7 @@ function verifyVoteConstraints(trace, candidateIndex) {
     description: "x² - x = 0 (only true when x = 0 or 1)",
     check: polynomialCheck
   });
-  
+
   return {
     allValid: constraints.every(c => c.check),
     constraints: constraints
@@ -128,11 +146,11 @@ function generateVoteProof(candidateIndex, totalCandidates) {
   // Tính chất: Trace mô phỏng computation steps
   const trace = new Array(totalCandidates).fill(0);
   trace[candidateIndex] = 1;
-  
+
   // ========== BƯỚC 2: Verify Constraints ==========
   // Tính chất: Constraints đảm bảo trace hợp lệ
   const constraintsResult = verifyVoteConstraints(trace, candidateIndex);
-  
+
   if (!constraintsResult.allValid) {
     const failedConstraints = constraintsResult.constraints
       .filter(c => !c.check)
@@ -140,11 +158,11 @@ function generateVoteProof(candidateIndex, totalCandidates) {
       .join(", ");
     throw new Error(`Constraints failed: ${failedConstraints}`);
   }
-  
+
   // ========== BƯỚC 3: Build Merkle Tree ==========
   // Tính chất: Merkle Tree để verify integrity
   const merkleTree = buildMerkleTree(trace);
-  
+
   // ========== BƯỚC 4: Tạo Proof ==========
   // Tính chất: Proof chứa trace và Merkle root, không tiết lộ vote choice trực tiếp
   return {

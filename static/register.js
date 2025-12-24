@@ -1,4 +1,5 @@
 let generatedSecret = "";
+let generatedSecretNum = 0;  // Lưu số trực tiếp, không cần parse sau
 
 function generateSecret() {
   const username = document.getElementById("username").value;
@@ -8,31 +9,30 @@ function generateSecret() {
     return;
   }
 
-  // 1. Sinh secret phía client
-  const array = new Uint32Array(4);
+  // 1. Sinh secret phía client - 32 BIT
+  const array = new Uint32Array(1);
   crypto.getRandomValues(array);
 
-  generatedSecret = Array.from(array)
-    .map(x => x.toString(16))
-    .join("");
+  generatedSecretNum = array[0];
+  generatedSecret = array[0].toString(16).padStart(8, '0');
 
   // 2. Hiển thị secret
   const secretInput = document.getElementById("secret");
   secretInput.style.display = "block";
   secretInput.value = generatedSecret;
-  
+
   // 3. Thêm chức năng click để copy
-  secretInput.onclick = async function() {
+  secretInput.onclick = async function () {
     try {
       // Sử dụng Clipboard API hiện đại
       await navigator.clipboard.writeText(generatedSecret);
-      
+
       // Visual feedback
       const originalPlaceholder = this.placeholder;
       this.placeholder = "Đã copy vào clipboard!";
       this.style.borderColor = "#28a745";
       this.style.backgroundColor = "#d4edda";
-      
+
       setTimeout(() => {
         this.placeholder = originalPlaceholder;
         this.style.borderColor = "";
@@ -42,18 +42,18 @@ function generateSecret() {
       // Fallback cho trình duyệt cũ
       this.select();
       document.execCommand('copy');
-      
+
       const originalPlaceholder = this.placeholder;
       this.placeholder = "Đã copy!";
       this.style.borderColor = "#28a745";
-      
+
       setTimeout(() => {
         this.placeholder = originalPlaceholder;
         this.style.borderColor = "";
       }, 1000);
     }
   };
-  
+
   // Thêm cursor pointer để người dùng biết có thể click
   secretInput.style.cursor = "pointer";
 
@@ -79,13 +79,13 @@ async function registerUser() {
   // Tạo commitment từ secret sử dụng STARK hash
   // Tính chất: Commitment là one-way function, không thể reverse
   // Server chỉ lưu commitment, KHÔNG lưu secret → Zero-Knowledge
-  const secretNum = parseInt(generatedSecret.substring(0, 8), 16) || 123;
-  const commitment = starkHash(secretNum);
-  
+  // TỐI ƯU: Dùng trực tiếp số đã lưu, không cần parse từ string
+  const commitment = starkHash(generatedSecretNum);
+
   // ========== TÍNH CHẤT ZK-STARKS: EXECUTION TRACE ==========
   // Tạo execution trace từ secret
   // Tính chất: Trace mô phỏng computation steps để tạo proof
-  const proof = generateProof(secretNum);
+  const proof = generateProof(generatedSecretNum);
 
   // ========== GỬI PROOF ĐẾN SERVER ==========
   // Tính chất: Chỉ gửi commitment và proof, KHÔNG gửi secret
@@ -93,19 +93,20 @@ async function registerUser() {
   const res = await fetch("/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ 
-      username, 
+    body: JSON.stringify({
+      username,
+      commitment: commitment,  // Tách riêng để dễ truy vấn
       proof: {
-        commitment: commitment,  // Chỉ gửi hash, không gửi secret
-        zk_proof: proof.commitment,
-        trace_hash: proof.trace.join("-")
+        merkle_root: proof.merkleRoot,    // Đặt tên rõ ràng
+        trace_hash: proof.trace.join("-"),
+        trace_length: proof.trace.length
       }
     })
   });
 
   const result = await res.json();
   alert(result.message);
-  
+
   // Reset form
   if (result.message.includes("successful")) {
     window.location.href = "/login";

@@ -119,23 +119,20 @@
       box-shadow: none;
     }
 
-    button[onclick="logout()"] {
+    #logoutBtn {
       width: auto;
       padding: 8px 16px;
       font-size: 14px;
-      background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+      background: white;
+      color: #667eea;
+      border: 2px solid #667eea;
       margin-top: 0;
-      transform: none;
-      box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
+      box-shadow: none;
     }
 
-    button[onclick="logout()"]:hover {
-      transform: none;
-      box-shadow: 0 2px 8px rgba(244, 67, 54, 0.3);
-    }
-
-    button[onclick="logout()"]:active {
-      transform: none;
+    #logoutBtn:hover {
+      background: #f8f9ff;
+      transform: translateY(-2px);
     }
 
     button[onclick="loadResults()"] {
@@ -220,57 +217,40 @@
       }
     }
 
-    .not-logged-in {
-      text-align: center;
-      padding: 40px 20px;
-    }
-
-    .not-logged-in p {
-      color: #666;
-      font-size: 16px;
-      margin-bottom: 30px;
-      line-height: 1.6;
-    }
-
-    .not-logged-in .auth-buttons {
+    #authButtons {
       display: flex;
-      gap: 15px;
-      justify-content: center;
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .not-logged-in .auth-buttons a {
-      padding: 14px 30px;
-      border-radius: 10px;
-      font-size: 16px;
+    #authButtons a {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
       font-weight: 600;
       text-decoration: none;
       transition: all 0.3s ease;
-      display: inline-block;
     }
 
-    .not-logged-in .auth-buttons .btn-login {
+    #authButtons .btn-login {
       background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       color: white;
-      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
     }
 
-    .not-logged-in .auth-buttons .btn-login:hover {
+    #authButtons .btn-login:hover {
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.6);
     }
 
-    .not-logged-in .auth-buttons .btn-register {
+    #authButtons .btn-register {
       background: white;
       color: #667eea;
       border: 2px solid #667eea;
-      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.2);
     }
 
-    .not-logged-in .auth-buttons .btn-register:hover {
+    #authButtons .btn-register:hover {
       background: #f8f9ff;
       transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
     }
   </style>
 </head>
@@ -279,19 +259,16 @@
   <div class="container">
     <h2>ZK-STARK Voting</h2>
 
-    <!-- Section hiển thị khi chưa đăng nhập -->
-    <div class="not-logged-in" id="notLoggedIn" style="display: none;">
-      <p>Vui lòng đăng nhập để tiếp tục sử dụng hệ thống bầu cử.</p>
-      <div class="auth-buttons">
+
+
+    <!-- User info và auth buttons dưới tiêu đề -->
+    <div class="user-info" id="userInfo">
+      <span id="loggedInUser"></span>
+      <div id="authButtons" style="display: none;">
         <a href="/login" class="btn-login">Đăng nhập</a>
         <a href="/register" class="btn-register">Đăng ký</a>
       </div>
-    </div>
-
-    <!-- User info và logout dưới tiêu đề -->
-    <div class="user-info" id="userInfo" style="display: none;">
-      <span id="loggedInUser"></span>
-      <button onclick="logout()">Logout</button>
+      <button id="logoutBtn" onclick="logout()" style="display: none;">Đăng xuất</button>
     </div>
 
     <div id="votingSection" class="section">

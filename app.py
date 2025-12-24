@@ -50,6 +50,7 @@ def register_user():
     """
     data = request.json
     username = data.get("username")
+    commitment = data.get("commitment")
     proof = data.get("proof")
 
     if not os.path.exists(USERS_FILE):
@@ -59,10 +60,17 @@ def register_user():
             users = json.load(f)
 
     # ========== TÍNH CHẤT ZK-STARKS: ZERO-KNOWLEDGE ==========
-    # Lưu proof (chứa commitment), KHÔNG lưu secret
-    # Tính chất: Server không biết secret, chỉ biết commitment
+    # Lưu commitment và proof, KHÔNG lưu secret
+    # Cấu trúc rõ ràng, dễ truy vấn
     users[username] = {
-        "proof": proof  # Chỉ lưu commitment và proof, KHÔNG lưu secret
+        "commitment": commitment,  # Tách riêng để dễ verify
+        "proof": {
+            "merkle_root": proof.get("merkle_root"),
+            "trace_hash": proof.get("trace_hash"),
+            "trace_length": proof.get("trace_length")
+        },
+        "created_at": datetime.now().isoformat(),
+        "protocol": "zk-STARK"
     }
 
     with open(USERS_FILE, "w") as f:
@@ -74,12 +82,12 @@ def register_user():
 def login_user():
     """
     Login với zk-STARKs
-    Tính chất: Zero-Knowledge - Verify commitment mà không cần biết secret
+    Tính chất: Zero-Knowledge - Verify commitment và proof mà không cần biết secret
     """
     data = request.json
     username = data.get("username")
-    secret = data.get("secret")
     commitment = data.get("commitment")
+    proof = data.get("proof", {})
 
     if not os.path.exists(USERS_FILE):
         return jsonify({"success": False, "message": "User not found"})
@@ -90,26 +98,46 @@ def login_user():
     if username not in users:
         return jsonify({"success": False, "message": "User not found"})
 
-    # ========== TÍNH CHẤT ZK-STARKS: COMMITMENT VERIFICATION ==========
-    # Verify commitment: kiểm tra commitment từ secret có khớp với commitment đã lưu
-    # Tính chất: Server không cần biết secret, chỉ cần verify commitment
-    # → Zero-Knowledge: Server không biết secret, chỉ verify proof
-    stored_commitment = users[username].get("proof", {}).get("commitment")
+    # Lấy data đã lưu khi đăng ký (cấu trúc mới)
+    user_data = users[username]
+    stored_commitment = user_data.get("commitment")
+    stored_proof = user_data.get("proof", {})
+    stored_merkle_root = stored_proof.get("merkle_root")
+    stored_trace_hash = stored_proof.get("trace_hash")
     
     if stored_commitment is None:
         return jsonify({"success": False, "message": "Invalid user data"})
     
-    # Verify commitment
-    # Tính chất: Verify bằng cách so sánh commitment, không cần secret
-    if commitment and int(commitment) == int(stored_commitment):
+    # ========== VERIFY ZK-STARK PROOF ==========
+    # 1. Verify commitment khớp
+    commitment_match = commitment and int(commitment) == int(stored_commitment)
+    
+    # 2. Verify merkle_root khớp
+    merkle_root_match = proof.get("merkle_root") and int(proof.get("merkle_root")) == int(stored_merkle_root)
+    
+    # 3. Verify trace_hash khớp
+    trace_hash_match = proof.get("trace_hash") == stored_trace_hash
+    
+    # Tất cả phải khớp
+    if commitment_match and merkle_root_match and trace_hash_match:
         return jsonify({
             "success": True,
-            "message": "ZK proof verified - Commitment matches!"
+            "message": "ZK proof verified - All proofs match!",
+            "verification": {
+                "commitment": "ok",
+                "merkle_root": "ok",
+                "trace_hash": "ok"
+            }
         })
     else:
         return jsonify({
             "success": False,
-            "message": "ZK proof verification failed - Commitment mismatch"
+            "message": "ZK proof verification failed",
+            "verification": {
+                "commitment": "ok" if commitment_match else "not ok",
+                "merkle_root": "ok" if merkle_root_match else "not ok",
+                "trace_hash": "ok" if trace_hash_match else "not ok"
+            }
         })
 
 
@@ -392,6 +420,34 @@ def get_results(election_id):
         "results": votes_data["results"],
         "total_votes": sum(votes_data["results"].values()),
         "vote_count": len(votes_data["votes"])
+    })
+
+# Check xem user đã vote chưa
+@app.route("/check_voted/<election_id>/<username>", methods=["GET"])
+def check_voted(election_id, username):
+    if not os.path.exists(VOTES_FILE):
+        return jsonify({"has_voted": False})
+    
+    with open(VOTES_FILE, "r") as f:
+        votes_data = json.load(f)
+    
+    if votes_data["election_id"] != election_id:
+        return jsonify({"has_voted": False})
+    
+    has_voted = username in votes_data["votes"]
+    
+    # Nếu đã vote, trả về candidate đã vote
+    voted_candidate = None
+    if has_voted:
+        vote_data = votes_data["votes"][username]
+        proof = vote_data.get("proof", {})
+        trace = proof.get("trace", [])
+        if trace and 1 in trace:
+            voted_candidate = trace.index(1)
+    
+    return jsonify({
+        "has_voted": has_voted,
+        "voted_candidate_index": voted_candidate
     })
 
 # Public Verification Endpoint

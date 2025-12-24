@@ -1,93 +1,32 @@
 {
-  "vinh12": {
-    "proof": {
-      "username": "vinh12",
-      "commitment": "H(secret)",
-      "zk_proof": "stark-proof-demo"
-    }
-  },
-  "vinh021": {
-    "proof": {
-      "commitment": 402,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "4001883288-402"
-    }
-  },
   "vinh99": {
+    "commitment": 488,
     "proof": {
-      "commitment": 47,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "1156096165-47"
-    }
+      "merkle_root": 776,
+      "trace_hash": "488-395-835-458",
+      "trace_length": 4
+    },
+    "created_at": "2025-12-24T14:51:01.875278",
+    "protocol": "zk-STARK"
   },
-  "vinh88": {
+  "merse": {
+    "commitment": 721,
     "proof": {
-      "commitment": 130,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "2881506501-130"
-    }
+      "merkle_root": 487,
+      "trace_hash": "721-719-907-836",
+      "trace_length": 4
+    },
+    "created_at": "2025-12-24T14:51:27.746563",
+    "protocol": "zk-STARK"
   },
-  "gsha22": {
+  "vinh": {
+    "commitment": 918,
     "proof": {
-      "commitment": 27,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "3833850731-27"
-    }
-  },
-  "hahaha": {
-    "proof": {
-      "commitment": 380,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "3709952158-380"
-    }
-  },
-  "vinh3322": {
-    "proof": {
-      "commitment": 12,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "4068487581-12"
-    }
-  },
-  "tien": {
-    "proof": {
-      "commitment": 971,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "963946066-971"
-    }
-  },
-  "sdfs": {
-    "proof": {
-      "commitment": 185,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "3641689607-185"
-    }
-  },
-  "tttt": {
-    "proof": {
-      "commitment": 195,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "3352658222-195"
-    }
-  },
-  "1": {
-    "proof": {
-      "commitment": 262,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "2872751678-262"
-    }
-  },
-  "2": {
-    "proof": {
-      "commitment": 951,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "1963277084-951"
-    }
-  },
-  "binhs": {
-    "proof": {
-      "commitment": 617,
-      "zk_proof": "mock-stark-proof",
-      "trace_hash": "657477057-617"
-    }
+      "merkle_root": 262,
+      "trace_hash": "918-163-76-299",
+      "trace_length": 4
+    },
+    "created_at": "2025-12-24T21:44:22.277650",
+    "protocol": "zk-STARK"
   }
 }
